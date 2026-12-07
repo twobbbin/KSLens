@@ -105,7 +105,7 @@ HTTPS 및 WSS 통신 환경을 구성하여
 모바일 브라우저에서도 카메라를 활용한 수어 인식이 가능합니다.
 
 <p align="center">
-  <img src="./readme_assets/mobile-view.png" width="30%"/>
+  <img src="./readme_assets/mobile-view.gif" width="30%"/>
 </p>
 
 <br>
