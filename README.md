@@ -170,6 +170,55 @@ flowchart TD
 
 <br>
 
+## 📂 Project Structure
+
+```text
+KSLens/
+├── server/
+│   ├── model/
+│   │   ├── best_model.keras        # 학습된 수어 인식 모델
+│   │   └── class_names_kfold.json  # 67개 수어 클래스
+│   ├── ksl_server.py               # 실시간 WebSocket 서버 및 AI 추론
+│   ├── bilstm_attention.py         # Bi-LSTM + Temporal Attention
+│   ├── sentence.py                 # 규칙 기반 문장 변환 (Fallback)
+│   ├── vocabulary.py               # 수어 라벨 및 한국어 단어 매핑
+│   ├── hand_landmarker.task        # 손 랜드마크 추출 모델
+│   └── pose_landmarker_lite.task   # 신체 랜드마크 추출 모델
+│
+├── src/
+│   ├── components/
+│   │   ├── CameraViewport.jsx      # 카메라 및 랜드마크 시각화
+│   │   ├── TranslationPanel.jsx    # 번역 결과 및 음성 출력
+│   │   ├── SettingsModal.jsx       # 사용자 설정
+│   │   ├── StatsBar.jsx            # 실시간 추론 상태
+│   │   └── Header.jsx              # 서버 연결 상태
+│   ├── data/
+│   │   └── signData.js             # 수어 프리셋 데이터
+│   ├── pages/
+│   │   ├── Home.jsx                # 메인 페이지
+│   │   └── Realtime.jsx            # 실시간 수어 번역 페이지
+│   ├── App.jsx                     # 앱 라우팅
+│   └── main.jsx                    # React 진입점
+│
+├── readme_assets/                  # 프로젝트 소개 및 시연 자료
+├── .env.example                    # 환경변수 설정 예시
+├── .gitignore                      # Git 제외 규칙
+├── requirements.txt                # Python 의존성
+├── package.json                    # Node.js 의존성
+├── vite.config.ts                  # Vite 및 WebSocket Proxy 설정
+└── README.md
+```
+
+| Directory / File | Description |
+| :--- | :--- |
+| `server/` | 실시간 영상 데이터 처리 및 AI 추론·번역 서버 |
+| `server/model/` | 학습된 수어 인식 모델 및 클래스 정보 |
+| `src/` | React 기반 사용자 인터페이스 |
+| `vite.config.ts` | 프론트엔드와 WebSocket 서버 간 프록시 설정 |
+| `readme_assets/` | 시스템 아키텍처 및 기능 시연 자료 |
+
+<br>
+
 ## 🏆 Achievements
 
 ### Award
