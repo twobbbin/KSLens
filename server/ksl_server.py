@@ -33,30 +33,14 @@ from vocabulary import english_to_korean
 # Paths
 # ============================================================
 
-BASE_DIR = Path(r"C:\Users\ds2el\Downloads\KSL_KEYPOINTS_v1")
+SERVER_DIR = Path(__file__).resolve().parent
+MODEL_DIR = SERVER_DIR / "model"
 
-MODEL_PATH = (
-    BASE_DIR
-    / "outputs"
-    / "kfold_v1"
-    / "fold_4"
-    / "best_model.keras"
-)
+MODEL_PATH = MODEL_DIR / "best_model.keras"
+CLASS_NAMES_PATH = MODEL_DIR / "class_names_kfold.json"
 
-CLASS_NAMES_PATH = (
-    BASE_DIR
-    / "outputs"
-    / "kfold_v1"
-    / "class_names_kfold.json"
-)
-
-HAND_MODEL_PATH = Path(
-    r"C:\Users\ds2el\KSL\KSL_Guide\hand_landmarker.task"
-)
-
-POSE_MODEL_PATH = Path(
-    r"C:\Users\ds2el\KSL\KSL_Guide\pose_landmarker_lite.task"
-)
+HAND_MODEL_PATH = SERVER_DIR / "hand_landmarker.task"
+POSE_MODEL_PATH = SERVER_DIR / "pose_landmarker_lite.task"
 
 
 # ============================================================

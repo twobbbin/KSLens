@@ -6,7 +6,8 @@ target/
 coverage/
 
 # Environment Variables & Secrets
-.env*
+.env
+.env.*
 !.env.example
 
 # IDE & Editor Settings
@@ -18,6 +19,25 @@ coverage/
 Thumbs.db
 *.log
 
-# Python Virtual Environment & Cache (해당되는 경우)
+# Python Virtual Environment & Cache
 venv/
+.venv/
+env/
 __pycache__/
+*.py[cod]
+*.pyo
+.Python
+.ipynb_checkpoints/
+
+# Training Datasets & Raw Artifacts (개인정보/대용량 데이터 업로드 방지)
+*.npy
+*.npz
+*.zip
+*.tar.gz
+KSL_KEYPOINTS*/
+KSL_ACTION_VIDEO*/
+outputs/
+
+# README Assets (이미지, GIF, 시연 영상은 정상 추적)
+!readme_assets/
+!readme_assets/**

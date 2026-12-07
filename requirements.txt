@@ -1,0 +1,9 @@
+# KSLens Python AI Server Dependencies (tested on Python 3.10)
+tensorflow>=2.15.0,<2.16.0
+mediapipe>=0.10.9,<0.11.0
+numpy>=1.24.0,<2.0.0
+protobuf>=3.20.3,<4.0.0
+opencv-python>=4.8.0
+websockets>=12.0
+google-genai>=1.0.0
+python-dotenv>=1.0.0
