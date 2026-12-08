@@ -81,7 +81,7 @@ AI 기반 웹 소통 지원 시스템입니다.
 실시간으로 제공합니다.
 
 <p align="center">
-  <img src="./readme_assets/sign-recognition.gif" width="65%"/>
+  <img src="./readme_assets/sign-recognition.gif" width="75%"/>
 </p>
 
 <br>
@@ -94,7 +94,7 @@ Gemini API를 활용하여 자연스러운 한국어 문장으로 변환합니�
 변환된 문장은 브라우저 TTS를 통해 음성으로 출력됩니다.
 
 <p align="center">
-  <img src="./readme_assets/sentence-translation.gif" width="65%"/>
+  <img src="./readme_assets/sentence-translation.gif" width="75%"/>
 </p>
 
 <br>
@@ -113,7 +113,7 @@ HTTPS 및 WSS 통신 환경을 구성하여
 ## 🏗️ System Architecture
 
 <p align="center">
-  <img src="./readme_assets/software-architecture.png" width="100%"/>
+  <img src="./readme_assets/software-architecture.png" width="85%"/>
 </p>
 
 - **Presentation Tier** : 실시간 영상 입력, 랜드마크 시각화, 번역 결과 및 음성 출력
@@ -128,29 +128,12 @@ HTTPS 및 WSS 통신 환경을 구성하여
 Bi-LSTM과 Temporal Attention을 활용하여
 연속적인 수어 동작의 시간적 특징을 학습하고 분류합니다.
 
-```mermaid
-flowchart TD
-    A["Hand & Pose Landmarks"]
-    B["Input Sequence (30 × 225)"]
-    C["Bidirectional LSTM"]
-    D["Temporal Attention"]
-    E["Classification"]
-    F["67 Sign Language Classes"]
-
-    A --> B --> C --> D --> E --> F
-
-    classDef model fill:#16324F,stroke:#16324F,color:#FFFFFF
-    class C,D model
-```
-
-| Component | Description |
-| :--- | :--- |
-| Input | 30 Frames × 225 Features |
-| Bi-LSTM | 양방향 시계열 특징 학습 |
-| Temporal Attention | 주요 시점의 특징에 가중치 부여 |
-| Output | 67개 한국 수어 클래스 분류 |
+<p align="center">
+  <img src="./readme_assets/KLens_model_architecture.png" width="100%"/>
+</p>
 
 <br>
+
 
 ## 📊 Model Performance
 
