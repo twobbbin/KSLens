@@ -14,6 +14,8 @@ Real-Time Korean Sign Language Recognition & Speech Conversion
 
 </div>
 
+[Features](#-key-features) · [Architecture](#-system-architecture) · [Pipeline](#-recognition-pipeline) · [WebSocket](#-websocket-specification) · [Model](#-ai-model) · [Results](#-model-performance) · [Contribution](#-team--contribution) · [Quick Start](#-quick-start)
+
 ## 📌 Project Overview
 
 KSLens는 웹캠으로 입력된 한국 수어 동작을 실시간으로 인식하고,
@@ -33,25 +35,12 @@ AI 기반 웹 소통 지원 시스템입니다.
 
 <br>
 
-## 👩‍💻 My Role
-
-- 수어 데이터 수집 및 전처리
-- Bi-LSTM + Temporal Attention 기반 AI 모델 개발
-- Python 기반 실시간 WebSocket 서버 구현
-- 실시간 수어 추론 및 예측 안정화 로직 구현
-- Gemini API 기반 자연어 문장 변환 기능 구현
-- React 기반 웹 인터페이스 및 AI 서버 연동
-- 브라우저 TTS 음성 출력 기능 구현
-- Cloudflare Tunnel 기반 모바일 접속 환경 구성
-
-<br>
-
 ## 🛠️ Tech Stack
 
 | Category | Technologies |
 | :--- | :--- |
-| Backend | Python, asyncio, WebSocket |
-| Frontend | React, Vite, Tailwind CSS |
+| Backend | Python, asyncio, websockets |
+| Frontend | React 19, Vite 6, Tailwind CSS 4 |
 | AI / Deep Learning | TensorFlow, Keras |
 | Computer Vision | MediaPipe, OpenCV |
 | Data Processing | NumPy |
@@ -80,9 +69,14 @@ AI 기반 웹 소통 지원 시스템입니다.
 추출하고, AI 모델을 통해 수어 단어와 예측 신뢰도를
 실시간으로 제공합니다.
 
+<details>
+<summary><b>🎬 시연 영상 보기 (Click to expand)</b></summary>
+
 <p align="center">
   <img src="./readme_assets/sign-recognition.gif" width="75%"/>
 </p>
+
+</details>
 
 <br>
 
@@ -93,9 +87,14 @@ Gemini API를 활용하여 자연스러운 한국어 문장으로 변환합니�
 
 변환된 문장은 브라우저 TTS를 통해 음성으로 출력됩니다.
 
+<details>
+<summary><b>🎬 시연 영상 보기 (Click to expand)</b></summary>
+
 <p align="center">
   <img src="./readme_assets/sentence-translation.gif" width="75%"/>
 </p>
+
+</details>
 
 <br>
 
@@ -104,9 +103,14 @@ Gemini API를 활용하여 자연스러운 한국어 문장으로 변환합니�
 HTTPS 및 WSS 통신 환경을 구성하여
 모바일 브라우저에서도 카메라를 활용한 수어 인식이 가능합니다.
 
+<details>
+<summary><b>🎬 시연 영상 보기 (Click to expand)</b></summary>
+
 <p align="center">
   <img src="./readme_assets/mobile-view.gif" width="30%"/>
 </p>
+
+</details>
 
 <br>
 
@@ -122,6 +126,68 @@ HTTPS 및 WSS 통신 환경을 구성하여
 - **External API** : Gemini 기반 자연어 문장 생성
 
 <br>
+
+## 🔄 Recognition Pipeline
+
+```mermaid
+flowchart LR
+    A["Webcam / Canvas"] --> B["JPEG / WebSocket"]
+    B --> C["OpenCV"]
+    C --> D["Hand + Pose Landmarks"]
+    D --> E["30 × 225 Sequence"]
+    E --> F["Bi-LSTM + Attention"]
+    F --> G["Prediction / Word Accumulation"]
+    G --> H["Gemini / Rule-based Fallback"]
+    H --> I["Browser TTS"]
+```
+
+문장 변환은 사용자의 번역 요청 시 수행됩니다. Gemini API가 미설정되거나 호출에 실패하면 규칙 기반 변환으로 전환합니다.
+
+## ⚙️ Core Implementation
+
+| Category | Implementation | Source |
+| :--- | :--- | :--- |
+| Frame Transport | 640 × 360 JPEG(Base64), 33ms 전송 시도 간격, 이전 프레임 응답 대기 및 WebSocket 버퍼 제어 | [CameraViewport.jsx](./src/components/CameraViewport.jsx) |
+| Landmark Extraction | OpenCV 디코딩·좌우 반전, MediaPipe Hand/Pose 동시 처리, 누락 랜드마크 0 채움 | [ksl_server.py](./server/ksl_server.py) |
+| Sequence Processing | 양손 42개와 신체 33개 XYZ 좌표를 225차원으로 구성하고 30프레임 균등 샘플링 | [ksl_server.py](./server/ksl_server.py) |
+| Inference | tf.function 기반 모델 호출, 서버 시작 시 Warm-up, 67개 클래스 확률 출력 | [ksl_server.py](./server/ksl_server.py), [bilstm_attention.py](./server/bilstm_attention.py) |
+| Prediction Stabilization | 확률 평균, 연속 판정, 쿨다운 및 손 감지 상태 기반 중복 인식 제어 | [ksl_server.py](./server/ksl_server.py) |
+| Sentence Generation | Gemini 문장 재구성, 실패 또는 미설정 시 규칙 기반 Fallback | [ksl_server.py](./server/ksl_server.py), [sentence.py](./server/sentence.py) |
+| Speech Output | 브라우저 Speech Synthesis API 기반 한국어 음성 출력 | [TranslationPanel.jsx](./src/components/TranslationPanel.jsx) |
+| WebSocket Proxy | /ws 경로를 로컬 Python 서버로 전달, 개발용 HTTPS/WSS 터널 연결 | [vite.config.ts](./vite.config.ts) |
+
+### Recognition Parameters
+
+| Parameter | Value |
+| :--- | ---: |
+| Model Input Frames | 30 |
+| Minimum Frames | 12 |
+| Confidence Threshold | 0.7 |
+| Smoothing Window | 3 |
+| Confirmation Streak | 3 |
+| Cooldown | 0.4s |
+| Time Window | 3s |
+| Hand Timeout | 0.8s |
+
+33ms는 프레임 전송 시도 간격이며 실제 FPS나 추론 지연을 보장하지 않습니다. 손이 사라지는 경우 별도의 최종 판정이 수행됩니다.
+
+## 🔌 WebSocket Specification
+
+브라우저는 현재 페이지의 호스트와 프로토콜에 따라 `ws://` 또는 `wss://`의 `/ws` 경로에 접속합니다. Vite 개발 서버가 로컬 Python WebSocket 서버(8765)로 전달합니다. 메시지는 JSON 형식입니다.
+
+| Direction | Type | Main Fields / Behavior |
+| :--- | :--- | :--- |
+| Client → Server | frame | image (JPEG Base64) |
+| Client → Server | translate | words (단어 배열, 생략 시 누적 단어 사용) |
+| Client → Server | reset | 인식 버퍼 및 누적 문장 초기화 |
+| Client → Server | pause | 문장은 유지하고 인식 버퍼 초기화 |
+| Server → Client | prediction | label, englishLabel, confidence, sentence, added, handDetected, buffer, inferenceMs, processingMs |
+| Server → Client | translated_sentence | text, originalWords, source, fallbackReason |
+| Server → Client | translation_error | message |
+| Server → Client | reset_ready | sentence |
+| Server → Client | paused | sentence |
+
+Source: [Python Server](./server/ksl_server.py) · [WebSocket Client](./src/pages/Realtime.jsx)
 
 ## 🧠 AI Model
 
@@ -148,10 +214,27 @@ Bi-LSTM과 Temporal Attention을 활용하여
 | Mean Top-3 Accuracy | **95.30%** |
 | Best Fold Accuracy | **88.73%** |
 
-> 위 성능은 모델 검증 데이터에 대한 평가 결과이며,
-> 실제 서비스 환경에서의 실시간 인식 정확도와는 구분됩니다.
+> 위 수치는 기존 프로젝트의 5-Fold 평가 기록을 옮긴 것으로, 현재 저장소에는 전체 학습 데이터와 fold별 평가 로그가 포함되어 있지 않아 재현 검증하지 않았습니다. 실제 서비스 환경의 실시간 인식 정확도와는 구분됩니다.
+
+## 🧪 Test & Validation
+
+현재 저장소에서 확인 가능한 검증 장치는 모델 출력 차원과 클래스 목록 길이 비교, 입력 피처 차원 검사, 서버 시작 시 모델 Warm-up 및 프레임별 처리·추론 시간 기록입니다. 별도 자동화 테스트 실행 결과는 포함되어 있지 않습니다.
 
 <br>
+
+## 🤝 Team & Contribution
+
+3인 캡스톤 공동 개발 프로젝트입니다. 아래는 개인 담당 개발 범위입니다.
+
+| Category | Contribution | Source |
+| :--- | :--- | :--- |
+| AI | 데이터 수집·전처리, Bi-LSTM + Temporal Attention 모델 개발 | [Model Definition](./server/bilstm_attention.py) |
+| Backend | Python WebSocket 서버, 실시간 추론 및 예측 안정화 | [Server](./server/ksl_server.py) |
+| NLP | Gemini 연동 및 규칙 기반 문장 변환 | [Sentence](./server/sentence.py), [Server](./server/ksl_server.py) |
+| Frontend | React 카메라·번역 UI, 서버 연동 및 음성 출력 | [Realtime](./src/pages/Realtime.jsx), [Components](./src/components) |
+| Integration | Vite Proxy 및 Cloudflare Tunnel 개발용 모바일 접속 구성 | [Vite Config](./vite.config.ts) |
+
+데이터 수집·학습 원본은 현재 저장소에 포함되어 있지 않습니다.
 
 ## 📂 Project Structure
 
@@ -219,24 +302,48 @@ Support System for Sign Language-to-Speech Conversion**
 
 <br>
 
-## 🚀 Getting Started
+## 🚀 Quick Start
 
-### Frontend
+<details>
+<summary><b>프로젝트 설치 및 실행 방법</b></summary>
+
+### Prerequisites
+
+- Python 3.10 (requirements.txt 기준)
+- Node.js 및 npm (Vite 6 호환 환경)
+- 웹캠 및 브라우저 카메라 권한
+
+### Clone & Install
 
 ```bash
-npm install
-npm run dev -- --host 0.0.0.0
+git clone https://github.com/twobbbin/KSLens.git
+cd KSLens
+python -m pip install -r requirements.txt
+npm ci
 ```
 
-### Backend
+### Environment Variables
 
-필요한 Python 패키지와 학습 모델 파일을 준비한 후
-WebSocket 서버를 실행합니다.
+루트의 `.env.example`을 `server/.env`로 복사한 뒤 필요하면 Gemini API Key 및 사용할 모델명을 설정합니다. 키를 설정하지 않으면 규칙 기반 문장 변환으로 동작합니다.
+
+### Backend
 
 ```bash
 cd server
 python ksl_server.py
 ```
+
+WebSocket: ws://localhost:8765
+
+### Frontend
+
+별도 터미널에서 프로젝트 루트 기준으로 실행합니다.
+
+```bash
+npm run dev
+```
+
+Web: http://localhost:3000
 
 ### Mobile Web Test
 
@@ -244,6 +351,10 @@ python ksl_server.py
 cloudflared tunnel --url http://127.0.0.1:3000
 ```
 
-> Cloudflare Tunnel은 개발 및 모바일 접속 테스트 환경에 활용하였습니다.
+Cloudflare Tunnel은 개발 및 모바일 테스트용입니다. 현재 인증 없는 테스트 서버이므로 민감한 영상이나 대화를 입력하지 말고 사용 후 터널을 종료하세요.
+
+> 설치 절차는 현재 설정 파일을 기반으로 작성했으며 이번 README 정리에서 서버와 모델을 재실행한 것은 아닙니다.
+
+</details>
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=16324F&height=100&section=footer" width="100%"/>
