@@ -63,6 +63,8 @@ AI 기반 웹 소통 지원 시스템입니다.
 
 <br>
 
+---
+
 ### 02. Real-Time Sign Language Recognition
 
 웹캠으로 수어 동작을 입력받아 손과 신체의 랜드마크를
@@ -79,6 +81,8 @@ AI 기반 웹 소통 지원 시스템입니다.
 </details>
 
 <br>
+
+---
 
 ### 03. Sentence Translation & Speech Output
 
@@ -97,6 +101,8 @@ Gemini API를 활용하여 자연스러운 한국어 문장으로 변환합니�
 </details>
 
 <br>
+
+---
 
 ### 04. Mobile Web Support
 
