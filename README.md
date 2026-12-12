@@ -16,6 +16,8 @@ Real-Time Korean Sign Language Recognition & Speech Conversion
 
 [Features](#-key-features) · [Architecture](#-system-architecture) · [Pipeline](#-recognition-pipeline) · [WebSocket](#-websocket-specification) · [Model](#-ai-model) · [Results](#-model-performance) · [Contribution](#-team--contribution) · [Quick Start](#-quick-start)
 
+<br>
+
 ## 📌 Project Overview
 
 KSLens는 웹캠으로 입력된 한국 수어 동작을 실시간으로 인식하고,
@@ -75,10 +77,10 @@ AI 기반 웹 소통 지원 시스템입니다.
 웹캠으로 수어 동작을 입력받아 손과 신체의 랜드마크를
 추출하고, AI 모델을 통해 수어 단어와 예측 신뢰도를
 실시간으로 제공합니다.
-
+<!--
 <details>
 <summary><b>🎬 시연 영상 보기 (Click to expand)</b></summary>
-
+-->
 <p align="center">
   <img src="./readme_assets/sign-recognition.gif" width="75%"/>
 </p>
@@ -96,9 +98,9 @@ Gemini API를 활용하여 자연스러운 한국어 문장으로 변환합니�
 
 변환된 문장은 브라우저 TTS를 통해 음성으로 출력됩니다.
 
-<details>
+<!-- <details>
 <summary><b>🎬 시연 영상 보기 (Click to expand)</b></summary>
-
+-->
 <p align="center">
   <img src="./readme_assets/sentence-translation.gif" width="75%"/>
 </p>
@@ -113,10 +115,10 @@ Gemini API를 활용하여 자연스러운 한국어 문장으로 변환합니�
 
 HTTPS 및 WSS 통신 환경을 구성하여
 모바일 브라우저에서도 카메라를 활용한 수어 인식이 가능합니다.
-
+<!--
 <details>
 <summary><b>🎬 시연 영상 보기 (Click to expand)</b></summary>
-
+-->
 <p align="center">
   <img src="./readme_assets/mobile-view.gif" width="30%"/>
 </p>
@@ -140,19 +142,13 @@ HTTPS 및 WSS 통신 환경을 구성하여
 
 ## 🔄 Recognition Pipeline
 
-```mermaid
-flowchart LR
-    A["Webcam / Canvas"] --> B["JPEG / WebSocket"]
-    B --> C["OpenCV"]
-    C --> D["Hand + Pose Landmarks"]
-    D --> E["30 × 225 Sequence"]
-    E --> F["Bi-LSTM + Attention"]
-    F --> G["Prediction / Word Accumulation"]
-    G --> H["Gemini / Rule-based Fallback"]
-    H --> I["Browser TTS"]
-```
+<p align="center">
+  <img src="./readme_assets/recognition-pipeline.png" width="100%"/>
+</p>
 
 문장 변환은 사용자의 번역 요청 시 수행됩니다. Gemini API가 미설정되거나 호출에 실패하면 규칙 기반 변환으로 전환합니다.
+
+<br>
 
 ## ⚙️ Core Implementation
 
@@ -182,6 +178,8 @@ flowchart LR
 
 33ms는 프레임 전송 시도 간격이며 실제 FPS나 추론 지연을 보장하지 않습니다. 손이 사라지는 경우 별도의 최종 판정이 수행됩니다.
 
+<br>
+
 ## 🔌 WebSocket Specification
 
 브라우저는 현재 페이지의 호스트와 프로토콜에 따라 `ws://` 또는 `wss://`의 `/ws` 경로에 접속합니다. Vite 개발 서버가 로컬 Python WebSocket 서버(8765)로 전달합니다. 메시지는 JSON 형식입니다.
@@ -200,6 +198,8 @@ flowchart LR
 
 Source: [Python Server](./server/ksl_server.py) · [WebSocket Client](./src/pages/Realtime.jsx)
 
+<br>
+
 ## 🧠 AI Model
 
 Bi-LSTM과 Temporal Attention을 활용하여
@@ -212,20 +212,56 @@ Bi-LSTM과 Temporal Attention을 활용하여
 <br>
 
 
+### Training Configuration
+
+| Parameter | Value |
+| :--- | :--- |
+| Input Shape | 30 × 225 |
+| Output Classes | 67 |
+| Optimizer | Adam |
+| Loss Function | Focal Loss |
+| Dropout / Recurrent Dropout | 0.6 / 0.3 |
+| Cross Validation | Stratified 5-Fold |
+| Checkpoint Selection | Minimum Validation Loss |
+
+학습 설정은 기존 모델 및 학습 기록을 기준으로 정리하였습니다.
+
+<br>
+
 ## 📊 Model Performance
 
-5-Fold Cross Validation을 통해 모델 성능을 평가하였습니다.
+### Final Presentation Results
 
-| Metric | Result |
-| :--- | ---: |
-| Number of Classes | 67 |
-| Dataset Samples | 1,207 |
-| Mean Accuracy | **84.27%** |
-| Mean Macro F1-score | **0.8377** |
-| Mean Top-3 Accuracy | **95.30%** |
-| Best Fold Accuracy | **88.73%** |
+최종 프로젝트 발표에서 보고한 수어 단어 분류 성능입니다.
 
-> 위 수치는 기존 프로젝트의 5-Fold 평가 기록을 옮긴 것으로, 현재 저장소에는 전체 학습 데이터와 fold별 평가 로그가 포함되어 있지 않아 재현 검증하지 않았습니다. 실제 서비스 환경의 실시간 인식 정확도와는 구분됩니다.
+<p align="center">
+  <img src="./readme_assets/model-performance.png" width="85%"/>
+</p>
+
+| Metric | Bi-LSTM | Bi-LSTM + Attention |
+| :--- | ---: | ---: |
+| Accuracy (발표 기준) | 80.76% | **88.73%** |
+| Macro F1-score | 80.05% | **83.80%** |
+| Top-3 Accuracy | 93.23% | **95.30%** |
+
+88.73%는 기존 기록의 최고 정확도이며, Macro F1과 Top-3 Accuracy는 평균 성능입니다. 따라서 위 발표 결과를 동일 조건에서 산출한 평균 성능 비교로 해석하지 않습니다.
+
+### Attention Ablation Study
+
+2026.11.24 별도로 진행한 동일 데이터 분할 및 학습 조건의 비교 실험입니다.
+
+| Metric | Bi-LSTM | Bi-LSTM + Attention |
+| :--- | ---: | ---: |
+| Mean Accuracy | 80.76% | **81.83%** |
+| Mean Macro F1 | 80.05% | **81.13%** |
+| Mean Weighted F1 | 80.64% | **81.51%** |
+| Mean Top-3 Accuracy | 93.23% | **94.80%** |
+| Parameters | 179,143 | 181,255 |
+
+Attention 적용 시 평균 정확도가 1.07%p 향상되었으며, 파라미터 수는 약 1.18% 증가하였습니다. 평균 분류 성능은 향상되었으나 Fold 간 편차도 증가하였습니다.
+
+
+<br>
 
 ## 🧪 Test & Validation
 
@@ -246,6 +282,8 @@ Bi-LSTM과 Temporal Attention을 활용하여
 | Integration | Vite Proxy 및 Cloudflare Tunnel 개발용 모바일 접속 구성 | [Vite Config](./vite.config.ts) |
 
 데이터 수집·학습 원본은 현재 저장소에 포함되어 있지 않습니다.
+
+<br>
 
 ## 📂 Project Structure
 
